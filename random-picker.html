@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>랜덤 선택기</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 30px;
+            font-size: 32px;
+        }
+
+        .input-section {
+            margin-bottom: 30px;
+        }
+
+        .input-section h3 {
+            color: #555;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .add-item-container {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .item-input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+
+        .item-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn-add {
+            width: 70px !important;
+            min-width: 70px !important;
+            max-width: 70px !important;
+            padding: 8px 0;
+            background: #27ae60;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-add:hover {
+            background: #229954;
+            transform: translateY(-2px);
+        }
+
+        .items-list {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            min-height: 200px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .items-list h4 {
+            color: #555;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        .item-entry {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 15px;
+            background: white;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            transition: all 0.2s;
+        }
+
+        .item-entry:hover {
+            transform: translateX(5px);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .item-entry:last-child {
+            margin-bottom: 0;
+        }
+
+        .item-name {
+            color: #2c3e50;
+            font-size: 15px;
+        }
+
+        .btn-delete {
+            width: 70px !important;
+            min-width: 70px !important;
+            max-width: 70px !important;
+            padding: 8px 0;
+            background: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .btn-delete:hover {
+            background: #c0392b;
+        }
+
+        .empty-list {
+            text-align: center;
+            color: #999;
+            padding: 40px 20px;
+        }
+
+        .hint {
+            font-size: 13px;
+            color: #999;
+            margin-top: 8px;
+        }
+
+        .items-display {
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            min-height: 300px;
+            margin-bottom: 20px;
+        }
+
+        .items-display p {
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .item-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .item-tag {
+            padding: 6px 12px;
+            background: #667eea;
+            color: white;
+            border-radius: 15px;
+            font-size: 14px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .file-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .btn-file {
+            flex: 1;
+            padding: 12px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-file:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+        }
+
+        button {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result-section {
+            text-align: center;
+            padding: 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            display: none;
+            animation: fadeInScale 0.5s;
+        }
+
+        .result-section.show {
+            display: block;
+        }
+
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .result-label {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 18px;
+            margin-bottom: 15px;
+        }
+
+        .result-item {
+            font-size: 48px;
+            font-weight: bold;
+            color: white;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            word-break: break-word;
+            animation: bounce 0.6s;
+        }
+
+        @keyframes bounce {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-20px);
+            }
+        }
+
+        .roulette {
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 20px;
+            border-radius: 50%;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 80px;
+            font-weight: bold;
+            color: #667eea;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .roulette.spinning {
+            animation: spin 2s cubic-bezier(0.25, 0.1, 0.25, 1);
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+            100% {
+                transform: rotate(1440deg);
+            }
+        }
+
+        .history-section {
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .history-section h3 {
+            color: #555;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .clear-history {
+            padding: 5px 12px;
+            font-size: 12px;
+            background: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .history-list {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .history-item {
+            padding: 10px;
+            margin-bottom: 8px;
+            background: white;
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .history-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .history-time {
+            font-size: 11px;
+            color: #999;
+        }
+
+        .empty-history {
+            text-align: center;
+            color: #999;
+            padding: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .roulette {
+                width: 150px;
+                height: 150px;
+                font-size: 60px;
+            }
+
+            button {
+                font-size: 14px;
+                padding: 12px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎲 랜덤 선택기</h1>
+
+        <div class="input-section">
+            <h3>항목 관리</h3>
+            <div class="add-item-container">
+                <input type="text" id="itemInput" class="item-input" placeholder="항목을 입력하세요 (예: 피자, 치킨, 중국음식)">
+                <button class="btn-add" onclick="addItem()">➕ 추가</button>
+            </div>
+            <p class="hint">💡 항목을 입력하고 추가 버튼을 클릭하세요</p>
+        </div>
+
+        <div class="items-list">
+            <h4>항목 목록 (<span id="itemCount">0</span>개)</h4>
+            <div id="itemsList">
+                <div class="empty-list">항목을 추가해주세요</div>
+            </div>
+        </div>
+
+        <div class="button-group">
+            <button class="btn-primary" id="pickBtn" onclick="pickRandom()">🎲 랜덤 선택!</button>
+            <button class="btn-secondary" onclick="clearItems()">🗑️ 전체 삭제</button>
+        </div>
+
+        <div class="file-buttons">
+            <button class="btn-file" onclick="exportItems()">📥 내보내기</button>
+            <button class="btn-file" onclick="document.getElementById('fileInput').click()">📤 불러오기</button>
+            <input type="file" id="fileInput" accept=".json" style="display: none;" onchange="importItems(event)">
+        </div>
+
+        <div class="roulette" id="roulette">?</div>
+
+        <div class="result-section" id="resultSection">
+            <div class="result-label">🎉 선택된 항목</div>
+            <div class="result-item" id="resultItem"></div>
+        </div>
+    </div>
+
+    <script>
+        let items = [];
+
+        const itemInput = document.getElementById('itemInput');
+        const itemsList = document.getElementById('itemsList');
+        const itemCount = document.getElementById('itemCount');
+        const pickBtn = document.getElementById('pickBtn');
+        const roulette = document.getElementById('roulette');
+        const resultSection = document.getElementById('resultSection');
+        const resultItem = document.getElementById('resultItem');
+
+        // Enter 키로 항목 추가
+        itemInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                addItem();
+            }
+        });
+
+        // 항목 추가
+        function addItem() {
+            const value = itemInput.value.trim();
+
+            if (value === '') {
+                alert('항목을 입력해주세요!');
+                return;
+            }
+
+            if (items.includes(value)) {
+                alert('이미 추가된 항목입니다!');
+                return;
+            }
+
+            items.push(value);
+            itemInput.value = '';
+            itemInput.focus();
+            renderItems();
+        }
+
+        // 항목 삭제
+        function deleteItem(index) {
+            items.splice(index, 1);
+            renderItems();
+        }
+
+        // 항목 목록 렌더링
+        function renderItems() {
+            itemCount.textContent = items.length;
+
+            if (items.length === 0) {
+                itemsList.innerHTML = '<div class="empty-list">항목을 추가해주세요</div>';
+                pickBtn.disabled = true;
+            } else {
+                itemsList.innerHTML = items.map((item, index) => `
+                    <div class="item-entry">
+                        <span class="item-name">${item}</span>
+                        <button class="btn-delete" onclick="deleteItem(${index})">🗑️ 삭제</button>
+                    </div>
+                `).join('');
+
+                pickBtn.disabled = items.length < 2;
+            }
+        }
+
+        // 랜덤 선택
+        function pickRandom() {
+            if (items.length < 2) {
+                alert('최소 2개 이상의 항목을 추가해주세요!');
+                return;
+            }
+
+            // 결과 섹션 숨기기
+            resultSection.classList.remove('show');
+
+            // 룰렛 애니메이션
+            roulette.classList.add('spinning');
+            pickBtn.disabled = true;
+
+            // 2초 후 결과 표시
+            setTimeout(() => {
+                const randomIndex = Math.floor(Math.random() * items.length);
+                const selectedItem = items[randomIndex];
+
+                roulette.classList.remove('spinning');
+                resultItem.textContent = selectedItem;
+                resultSection.classList.add('show');
+                pickBtn.disabled = items.length < 2;
+            }, 2000);
+        }
+
+        // 전체 삭제
+        function clearItems() {
+            if (items.length === 0) {
+                alert('삭제할 항목이 없습니다!');
+                return;
+            }
+
+            if (confirm('모든 항목을 삭제하시겠습니까?')) {
+                items = [];
+                renderItems();
+                resultSection.classList.remove('show');
+            }
+        }
+
+        // JSON 파일로 내보내기
+        function exportItems() {
+            if (items.length === 0) {
+                alert('내보낼 항목이 없습니다!');
+                return;
+            }
+
+            const dataStr = JSON.stringify(items, null, 2);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(dataBlob);
+
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'random-picker-items.json';
+            link.click();
+
+            URL.revokeObjectURL(url);
+            alert('항목이 "random-picker-items.json" 파일로 저장되었습니다!\n\n이 파일을 HTML 파일과 같은 폴더에 두면\n다음에 페이지를 열 때 자동으로 불러옵니다.');
+        }
+
+        // JSON 파일에서 불러오기
+        function importItems(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const importedItems = JSON.parse(e.target.result);
+
+                    if (!Array.isArray(importedItems)) {
+                        alert('잘못된 파일 형식입니다!');
+                        return;
+                    }
+
+                    if (items.length > 0) {
+                        if (confirm('기존 항목을 유지하고 추가하시겠습니까?\n(취소를 누르면 기존 항목이 삭제됩니다)')) {
+                            // 기존 항목에 추가 (중복 제거)
+                            importedItems.forEach(item => {
+                                if (!items.includes(item)) {
+                                    items.push(item);
+                                }
+                            });
+                        } else {
+                            // 기존 항목 교체
+                            items = importedItems;
+                        }
+                    } else {
+                        items = importedItems;
+                    }
+
+                    renderItems();
+                    alert(`${importedItems.length}개의 항목을 불러왔습니다!`);
+                } catch (error) {
+                    alert('파일을 읽는 중 오류가 발생했습니다!');
+                }
+            };
+
+            reader.readAsText(file);
+            event.target.value = ''; // 같은 파일 다시 선택 가능하도록
+        }
+
+        // 페이지 로드 시 JSON 파일에서 불러오기
+        async function loadItemsOnStart() {
+            try {
+                const response = await fetch('random-picker-items.json');
+                if (response.ok) {
+                    const loadedItems = await response.json();
+                    if (Array.isArray(loadedItems) && loadedItems.length > 0) {
+                        items = loadedItems;
+                        console.log('✅ random-picker-items.json 파일에서 항목을 불러왔습니다.');
+                    } else {
+                        // 빈 배열이거나 잘못된 형식이면 기본값 사용
+                        items = ['피자', '치킨', '중국음식', '한식', '일식', '양식', '분식'];
+                        console.log('⚠️ 파일이 비어있어 기본 항목을 사용합니다.');
+                    }
+                } else {
+                    // 파일이 없으면 기본값 사용
+                    items = ['피자', '치킨', '중국음식', '한식', '일식', '양식', '분식'];
+                    console.log('ℹ️ random-picker-items.json 파일이 없어 기본 항목을 사용합니다.');
+                }
+            } catch (error) {
+                // 오류 발생 시 기본값 사용
+                items = ['피자', '치킨', '중국음식', '한식', '일식', '양식', '분식'];
+                console.log('ℹ️ random-picker-items.json 파일을 불러올 수 없어 기본 항목을 사용합니다.');
+            }
+            renderItems();
+        }
+
+        // 초기화
+        loadItemsOnStart();
+    </script>
+</body>
+</html>

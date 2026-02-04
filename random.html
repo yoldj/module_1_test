@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>랜덤 위치 선택기</title>
+    <link rel="stylesheet" href="random.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>🎲 랜덤 위치 선택기</h1>
+            <div class="header-actions">
+                <a href="map.html" class="btn btn-secondary">지도로 돌아가기</a>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Filter Section -->
+            <div class="filter-section">
+                <h3>필터 옵션</h3>
+                <div class="filter-options">
+                    <label class="filter-checkbox">
+                        <input type="checkbox" value="all" id="filterAll" checked>
+                        <span>전체</span>
+                    </label>
+                    <label class="filter-checkbox">
+                        <input type="checkbox" value="restaurant" class="category-filter">
+                        <span>🍴 음식점</span>
+                    </label>
+                    <label class="filter-checkbox">
+                        <input type="checkbox" value="cafe" class="category-filter">
+                        <span>☕ 카페</span>
+                    </label>
+                    <label class="filter-checkbox">
+                        <input type="checkbox" value="travel" class="category-filter">
+                        <span>✈️ 여행지</span>
+                    </label>
+                    <label class="filter-checkbox">
+                        <input type="checkbox" value="shopping" class="category-filter">
+                        <span>🛍️ 쇼핑</span>
+                    </label>
+                    <label class="filter-checkbox">
+                        <input type="checkbox" value="friend" class="category-filter">
+                        <span>👥 지인</span>
+                    </label>
+                    <label class="filter-checkbox">
+                        <input type="checkbox" value="work" class="category-filter">
+                        <span>💼 업무</span>
+                    </label>
+                    <label class="filter-checkbox">
+                        <input type="checkbox" value="company" class="category-filter">
+                        <span>🏢 회사</span>
+                    </label>
+                    <label class="filter-checkbox">
+                        <input type="checkbox" value="etc" class="category-filter">
+                        <span>📌 기타</span>
+                    </label>
+                </div>
+                <div class="filter-info">
+                    <p>선택 가능한 위치: <strong id="availableCount">0</strong>개</p>
+                </div>
+            </div>
+
+            <!-- Random Picker -->
+            <div class="picker-section">
+                <div class="roulette-container">
+                    <div id="roulette" class="roulette">
+                        <div class="roulette-inner" id="rouletteInner">
+                            <div class="question-mark">?</div>
+                        </div>
+                    </div>
+                    <div class="roulette-pointer">▼</div>
+                </div>
+
+                <button id="pickBtn" class="pick-btn">
+                    <span class="btn-text">🎲 랜덤 선택</span>
+                </button>
+
+                <div id="loadingText" class="loading-text" style="display: none;">
+                    선택 중...
+                </div>
+            </div>
+
+            <!-- Result Section -->
+            <div id="resultSection" class="result-section" style="display: none;">
+                <div class="result-card">
+                    <div class="result-header">
+                        <h2>🎉 선택된 위치</h2>
+                        <span id="resultCategory" class="result-category"></span>
+                    </div>
+
+                    <div class="result-body">
+                        <h3 id="resultName" class="result-name"></h3>
+
+                        <div id="resultAddress" class="result-address"></div>
+
+                        <div id="resultDescription" class="result-description"></div>
+
+                        <div id="resultRating" class="result-rating"></div>
+
+                        <div class="result-coordinates">
+                            <span>📍 위도: <strong id="resultLat"></strong></span>
+                            <span>경도: <strong id="resultLng"></strong></span>
+                        </div>
+                    </div>
+
+                    <div class="result-actions">
+                        <button id="viewOnMapBtn" class="btn btn-primary">지도에서 보기</button>
+                        <button id="pickAgainBtn" class="btn btn-secondary">다시 선택</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Statistics -->
+            <div class="stats-section">
+                <h3>저장된 위치 통계</h3>
+                <div class="stats-grid" id="statsGrid">
+                    <!-- Stats will be populated by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Recent Picks -->
+            <div class="history-section">
+                <div class="history-header">
+                    <h3>최근 선택 기록</h3>
+                    <button id="clearHistoryBtn" class="btn-small btn-danger">기록 삭제</button>
+                </div>
+                <div id="historyList" class="history-list">
+                    <p class="empty-message">아직 선택 기록이 없습니다</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="random.js"></script>
+</body>
+</html>

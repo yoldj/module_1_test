@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>지도 위치 정보 관리</title>
+
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="map.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>📍 지도 위치 정보 관리</h1>
+            <div class="header-actions">
+                <button id="clearAllBtn" class="btn btn-danger">모두 삭제</button>
+                <button id="exportBtn" class="btn btn-secondary">데이터 내보내기</button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Map Container -->
+            <div class="map-section">
+                <div id="map"></div>
+                <div class="map-info">
+                    <p>💡 지도를 클릭하여 새로운 위치를 추가하세요</p>
+                    <p>현재 저장된 위치: <strong id="locationCount">0</strong>개</p>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <div class="sidebar-header">
+                    <h2>저장된 위치</h2>
+                    <input type="text" id="searchLocation" placeholder="위치 검색..." class="search-input">
+                </div>
+
+                <div id="locationList" class="location-list">
+                    <p class="empty-message">저장된 위치가 없습니다.<br>지도를 클릭해서 추가해보세요!</p>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <!-- Location Info Modal -->
+    <div id="locationModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">위치 정보 추가</h2>
+                <span class="close">&times;</span>
+            </div>
+
+            <form id="locationForm">
+                <div class="form-group">
+                    <label for="locationName">위치 이름 *</label>
+                    <input type="text" id="locationName" placeholder="예: 맛집, 관광지, 친구집 등" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="locationCategory">카테고리</label>
+                    <select id="locationCategory">
+                        <option value="restaurant">🍴 음식점</option>
+                        <option value="cafe">☕ 카페</option>
+                        <option value="travel">✈️ 여행지</option>
+                        <option value="shopping">🛍️ 쇼핑</option>
+                        <option value="friend">👥 지인</option>
+                        <option value="work">💼 업무</option>
+                        <option value="company">🏢 회사</option>
+                        <option value="etc">📌 기타</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="locationAddress">주소</label>
+                    <input type="text" id="locationAddress" placeholder="주소를 입력하세요">
+                </div>
+
+                <div class="form-group">
+                    <label for="locationDescription">설명</label>
+                    <textarea id="locationDescription" rows="4" placeholder="이 장소에 대한 메모를 작성하세요"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="locationRating">평점</label>
+                    <div class="rating-input">
+                        <span class="star" data-rating="1">☆</span>
+                        <span class="star" data-rating="2">☆</span>
+                        <span class="star" data-rating="3">☆</span>
+                        <span class="star" data-rating="4">☆</span>
+                        <span class="star" data-rating="5">☆</span>
+                    </div>
+                    <input type="hidden" id="locationRating" value="0">
+                </div>
+
+                <div class="form-group">
+                    <label>좌표</label>
+                    <div class="coordinates">
+                        <span>위도: <strong id="modalLat">0</strong></span>
+                        <span>경도: <strong id="modalLng">0</strong></span>
+                    </div>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="submit" class="btn btn-primary">저장</button>
+                    <button type="button" class="btn btn-secondary" id="cancelBtn">취소</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="map.js"></script>
+</body>
+</html>
