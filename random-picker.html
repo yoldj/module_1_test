@@ -427,12 +427,6 @@
             <button class="btn-secondary" onclick="clearItems()">🗑️ 전체 삭제</button>
         </div>
 
-        <div class="file-buttons">
-            <button class="btn-file" onclick="exportItems()">📥 내보내기</button>
-            <button class="btn-file" onclick="document.getElementById('fileInput').click()">📤 불러오기</button>
-            <input type="file" id="fileInput" accept=".json" style="display: none;" onchange="importItems(event)">
-        </div>
-
         <div class="roulette" id="roulette">?</div>
 
         <div class="result-section" id="resultSection">
@@ -502,6 +496,34 @@
 
                 pickBtn.disabled = items.length < 2;
             }
+
+            // localStorage에 자동 저장
+            saveToLocalStorage();
+        }
+
+        // localStorage에 저장
+        function saveToLocalStorage() {
+            try {
+                localStorage.setItem('menuItems', JSON.stringify(items));
+            } catch (error) {
+                console.error('localStorage 저장 오류:', error);
+            }
+        }
+
+        // localStorage에서 불러오기
+        function loadFromLocalStorage() {
+            try {
+                const savedItems = localStorage.getItem('menuItems');
+                if (savedItems) {
+                    const parsed = JSON.parse(savedItems);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        return parsed;
+                    }
+                }
+            } catch (error) {
+                console.error('localStorage 불러오기 오류:', error);
+            }
+            return null;
         }
 
         // 랜덤 선택
@@ -544,92 +566,21 @@
             }
         }
 
-        // JSON 파일로 내보내기
-        function exportItems() {
-            if (items.length === 0) {
-                alert('내보낼 항목이 없습니다!');
-                return;
-            }
 
-            const dataStr = JSON.stringify(items, null, 2);
-            const dataBlob = new Blob([dataStr], { type: 'application/json' });
-            const url = URL.createObjectURL(dataBlob);
+        // 페이지 로드 시 데이터 불러오기
+        function loadItemsOnStart() {
+            // localStorage에서 먼저 불러오기 시도
+            const savedItems = loadFromLocalStorage();
 
-            const link = document.createElement('a');
-            link.href = url;
-            link.download = 'random-picker-items.json';
-            link.click();
-
-            URL.revokeObjectURL(url);
-            alert('항목이 "random-picker-items.json" 파일로 저장되었습니다!\n\n이 파일을 HTML 파일과 같은 폴더에 두면\n다음에 페이지를 열 때 자동으로 불러옵니다.');
-        }
-
-        // JSON 파일에서 불러오기
-        function importItems(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                try {
-                    const importedItems = JSON.parse(e.target.result);
-
-                    if (!Array.isArray(importedItems)) {
-                        alert('잘못된 파일 형식입니다!');
-                        return;
-                    }
-
-                    if (items.length > 0) {
-                        if (confirm('기존 항목을 유지하고 추가하시겠습니까?\n(취소를 누르면 기존 항목이 삭제됩니다)')) {
-                            // 기존 항목에 추가 (중복 제거)
-                            importedItems.forEach(item => {
-                                if (!items.includes(item)) {
-                                    items.push(item);
-                                }
-                            });
-                        } else {
-                            // 기존 항목 교체
-                            items = importedItems;
-                        }
-                    } else {
-                        items = importedItems;
-                    }
-
-                    renderItems();
-                    alert(`${importedItems.length}개의 항목을 불러왔습니다!`);
-                } catch (error) {
-                    alert('파일을 읽는 중 오류가 발생했습니다!');
-                }
-            };
-
-            reader.readAsText(file);
-            event.target.value = ''; // 같은 파일 다시 선택 가능하도록
-        }
-
-        // 페이지 로드 시 JSON 파일에서 불러오기
-        async function loadItemsOnStart() {
-            try {
-                const response = await fetch('random-picker-items.json');
-                if (response.ok) {
-                    const loadedItems = await response.json();
-                    if (Array.isArray(loadedItems) && loadedItems.length > 0) {
-                        items = loadedItems;
-                        console.log('✅ random-picker-items.json 파일에서 항목을 불러왔습니다.');
-                    } else {
-                        // 빈 배열이거나 잘못된 형식이면 기본값 사용
-                        items = ['피자', '치킨', '중국음식', '한식', '일식', '양식', '분식'];
-                        console.log('⚠️ 파일이 비어있어 기본 항목을 사용합니다.');
-                    }
-                } else {
-                    // 파일이 없으면 기본값 사용
-                    items = ['피자', '치킨', '중국음식', '한식', '일식', '양식', '분식'];
-                    console.log('ℹ️ random-picker-items.json 파일이 없어 기본 항목을 사용합니다.');
-                }
-            } catch (error) {
-                // 오류 발생 시 기본값 사용
+            if (savedItems) {
+                items = savedItems;
+                console.log('✅ localStorage에서 항목을 불러왔습니다.');
+            } else {
+                // localStorage에 없으면 기본값 사용
                 items = ['피자', '치킨', '중국음식', '한식', '일식', '양식', '분식'];
-                console.log('ℹ️ random-picker-items.json 파일을 불러올 수 없어 기본 항목을 사용합니다.');
+                console.log('ℹ️ 저장된 데이터가 없어 기본 항목을 사용합니다.');
             }
+
             renderItems();
         }
 
